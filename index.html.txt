@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الغابة المرعبة</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: black;
+    color: white;
+    padding: 20px;
+}
+button {
+    margin: 5px;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+#story {
+    margin-bottom: 20px;
+    white-space: pre-line;
+}
+</style>
+</head>
+<body>
+<div id="story"></div>
+<div id="choices"></div>
+
+<script>
+let story = document.getElementById("story");
+let choices = document.getElementById("choices");
+
+function slowPrint(text, callback) {
+    let i = 0;
+    story.innerHTML = "";
+    function nextChar() {
+        if (i < text.length) {
+            story.innerHTML += text[i];
+            i++;
+            setTimeout(nextChar, 30);
+        } else {
+            if (callback) callback();
+        }
+    }
+    nextChar();
+}
+
+function countdown(seconds, callback) {
+    let i = seconds;
+    let timer = setInterval(() => {
+        story.innerHTML = i + "...\n";
+        i--;
+        if (i < 0) {
+            clearInterval(timer);
+            if (callback) callback();
+        }
+    }, 1000);
+}
+
+function clearChoices() {
+    choices.innerHTML = "";
+}
+
+// بداية اللعبة
+function startGame() {
+    slowPrint("أجد نفسي ضائعاً في الغابة، وسيارتي معطلة. الليل يزداد ظلاماً، والبرد يلسع جسدي، وأصوات الغابة تحيط بي من كل جانب.", firstChoices);
+}
+
+// الخيارات الأولى مع استبعاد الخيارات الفاشلة عند إعادة المحاولة
+let tried = [];
+function firstChoices() {
+    clearChoices();
+    let options = [];
+    if (!tried.includes("call")) options.push({text:"محاولة الاتصال بالنجدة", action: callFail});
+    if (!tried.includes("fix")) options.push({text:"محاولة تصليح السيارة", action: fixFail});
+    if (!tried.includes("walk")) options.push({text:"التجول في الغابة للبحث عن مخرج", action: forestPath});
+    
+    slowPrint("ماذا علي أن أفعل؟", () => {
+        options.forEach(opt => {
+            let btn = document.createElement("button");
+            btn.textContent = opt.text;
+            btn.onclick = opt.action;
+            choices.appendChild(btn);
+        });
+    });
+}
+
+function callFail() {
+    tried.push("call");
+    slowPrint("حاولت استخدام هاتفي لكن لا توجد إشارة. أشعر بالذعر والغابة تحاصرني.", firstChoices);
+}
+
+function fixFail() {
+    tried.push("fix");
+    slowPrint("فتحت غطاء المحرك، لكن البطارية تالفة. يضعف أملي.", firstChoices);
+}
+
+// الغابة والطريقين
+function forestPath() {
+    clearChoices();
+    slowPrint("المسار أمامي يتفرع بين الأشجار الكثيفة والظلال تتحرك بطريقة مخيفة. الطريق الأول يقود إلى كوخ، والطريق الثاني يقود إلى ساحة خردة.", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "التوجه نحو الكوخ";
+        btn1.onclick = cabinPath;
+        let btn2 = document.createElement("button");
+        btn2.textContent = "التوجه نحو ساحة الخردة";
+        btn2.onclick = junkyardPath;
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+// الكوخ
+function cabinPath() {
+    clearChoices();
+    slowPrint("وصلت إلى كوخ يبدو مأهولاً بطريقة غامضة في الظلام. أطرق الباب على أمل أن يكون هناك أحد، لكن لا أحد يجيب. البرد والظلام يلتفان حولي كالمخالب.", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "الدخول إلى الكوخ بنفسي";
+        btn1.onclick = enterCabin;
+        let btn2 = document.createElement("button");
+        btn2.textContent = "الانتظار خارجاً";
+        btn2.onclick = waitOutside;
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+function waitOutside() {
+    clearChoices();
+    slowPrint("البرد يلسع جسدي والتعب يسقطني أرضاً! ضربة قوية على رأسي! يغشي عليّ الوعي.", insideCabinScene);
+}
+
+function enterCabin() {
+    clearChoices();
+    slowPrint("أتسلق النافذة وأدخل الكوخ. كل حركة تجعل قلبي ينبض بسرعة. أستكشف المكان وأتحقق من الغرف والحمام.", () => {
+        slowPrint("أفتح الثلاجة… الصدمة! يد بشرية داخلها! أهرع للهاتف محاولاً الاتصال بالنجدة. ضربة عنيفة على رأسي! يغشي عليّ الوعي.", insideCabinScene);
+    });
+}
+
+// ساحة الخردة
+function junkyardPath() {
+    clearChoices();
+    slowPrint("دخلت ساحة الخردة، سيارات محطمة ومعدنية حولي. أبحث عن بطارية قد تناسب سيارتي، لكن معظمها مغلق. صوت مرعب يقطع الصمت، ومخلوق ضخم مشوه يظهر!", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "محاولة سرقة بطارية والهرب";
+        btn1.onclick = () => { slowPrint("أحاول رفع البطارية، لكنها ثقيلة وبطيئة! المخلوق يهاجمني! يغشي عليّ الوعي!", insideCabinScene); };
+        let btn2 = document.createElement("button");
+        btn2.textContent = "الهروب مباشرة";
+        btn2.onclick = () => { slowPrint("أهرب، لكن سهم يخترق قدمي! أسقط أرضاً، والمخلوق يسحبني إلى الكوخ…", insideCabinScene); };
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+// داخل الكوخ بعد فقدان الوعي
+function insideCabinScene() {
+    clearChoices();
+    slowPrint("أستيقظ وأنا مربوط على كرسي. يداي مثبتتان بالمسامير، والأسلاك متصلة. أمام الطاولة جذع بشري، وفي المطبخ المخلوق يقطع قدماً بشرية بالفأس! المخلوق يقترب ويحمل قطعة من لحم بشري ويضعها أمامي.", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "أكل اللحم";
+        btn1.onclick = () => { slowPrint("آكل اللحم. أشعر بالاشمئزاز وأسعل بشدة.", moveToGroundFloor); };
+        let btn2 = document.createElement("button");
+        btn2.textContent = "رفض اللحم";
+        btn2.onclick = () => { slowPrint("المخلوق يضربني بقوة ويجبرني على الأكل. أختنق وأسعل بشدة.", moveToGroundFloor); };
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+// الطابق الأرضي والغرفة السفلى
+function moveToGroundFloor() {
+    clearChoices();
+    slowPrint("بعد ذلك، يسحبني حول المنزل إلى الطابق الأرضي ويغلق عليّ في غرفة شبه مظلمة، وحيوان ميت مستلقي في زاويتها. أخرج يدي من الكرسي المثبت. الدم ينزف والألم يلسعني.", groundFloorRoom);
+}
+
+function groundFloorRoom() {
+    clearChoices();
+    slowPrint("ماذا أفعل؟", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "تفتيش الغرفة";
+        btn1.onclick = roomSearch;
+        let btn2 = document.createElement("button");
+        btn2.textContent = "عدم القيام بأي شيء";
+        btn2.onclick = () => { slowPrint("تتردد… لديك 4 ثوانٍ لتتصرف!", () => countdown(4, () => { slowPrint("المخلوق يقتلك بسبب التردد.", groundFloorRoom); })); };
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+function roomSearch() {
+    clearChoices();
+    slowPrint("أجد قطعة حديد طويلة قد تساعدني على فتح الباب.", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "استخدام الحديد على الباب";
+        btn1.onclick = lowerFloorEscape;
+        let btn2 = document.createElement("button");
+        btn2.textContent = "عدم استخدام الحديد";
+        btn2.onclick = () => { slowPrint("تتردد… لديك 4 ثوانٍ لتتصرف!", () => countdown(4, () => { slowPrint("المخلوق يقتلك بسبب التردد.", groundFloorRoom); })); };
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+// الهروب للطابق السفلي وساحة الخردة
+function lowerFloorEscape() {
+    clearChoices();
+    slowPrint("أخرج من الطابق السفلي… أجد نفسي مرة أخرى في ساحة الخردة.", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "البحث عن بطارية للسيارة";
+        btn1.onclick = batteryChoices;
+        let btn2 = document.createElement("button");
+        btn2.textContent = "محاولة الهروب من الغابة بعيداً";
+        btn2.onclick = () => { slowPrint("حاولت الهروب بعيداً، لكن التعب والنزيف قتلاّي في الغابة. النهاية"); };
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+function batteryChoices() {
+    clearChoices();
+    slowPrint("أجد البطارية المناسبة بعد عناء شديد.", () => {
+        let btn1 = document.createElement("button");
+        btn1.textContent = "العودة للسيارة لتصليحها";
+        btn1.onclick = carEscape;
+        let btn2 = document.createElement("button");
+        btn2.textContent = "محاولة تشغيل السيارة هنا في ساحة الخردة";
+        btn2.onclick = () => { slowPrint("أحاول تشغيل السيارة هنا، لكن الوحش يهاجمني ويقتلني. النهاية"); };
+        choices.appendChild(btn1);
+        choices.appendChild(btn2);
+    });
+}
+
+function carEscape() {
+    clearChoices();
+    slowPrint("عدت إلى السيارة وقمت بتثبيت البطارية وتشغيلها. أهرب من الغابة!", () => {
+        slowPrint("لدي طريقان:\n1) طريق طويل جداً، ينفذ البنزين وتتوقف السيارة، أُقتل بواسطة الوحوش\n2) طريق إلى متاهة لا نهائية، أنزف حتى الموت\nالنهاية");
+    });
+}
+
+startGame();
+</script>
+</body>
+</html>
